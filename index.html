@@ -18,6 +18,19 @@
 body { margin: 0; }
 [hidden] { display: none !important; }
 </style>
+<script>
+/* No modo app, o iOS informa uma altura menor que a tela (desconta a barra de status) e sobra uma faixa vazia embaixo. Usa a altura real da tela. */
+(function () {
+  var st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  function fit() {
+    var h = window.innerHeight;
+    if (st && screen.height > h && Math.abs(screen.width - window.innerWidth) < 2) h = screen.height;
+    document.documentElement.style.setProperty('--vh', h + 'px');
+  }
+  fit();
+  addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('pageshow', fit);
+})();
+</script>
 <style>
 /* Layout: uma calculadora só. O visor mostra blocos a preencher; todo valor entra pelo teclado e o ENTER avança de bloco. */
 :root {
@@ -29,13 +42,13 @@ body { margin: 0; }
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+html, body { position: fixed; top: 0; left: 0; right: 0; width: 100%; height: var(--vh, 100%); overflow: hidden; overscroll-behavior: none; }
 body { background: var(--body); color: var(--ink); font-family: var(--sans); overscroll-behavior: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
 
 #app {
-  height: 100%; max-width: 440px; max-height: 920px; margin-inline: auto;
+  height: 100%; max-width: 440px; max-height: 1000px; margin-inline: auto;
   display: flex; flex-direction: column; gap: 10px;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
   padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
@@ -93,6 +106,10 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
 @media (max-height: 640px) {
   #lcd { min-height: 204px; } #x { font-size: 28px; } #app.free #x { font-size: 34px; } #msg { font-size: 12px; } .k.d { font-size: 20px; } .k.op { font-size: 19px; }
   .b { min-height: 36px; }
+}
+/* App na tela inicial: afasta o visor da faixa esfumaçada que o iOS desenha sob a barra de status. */
+@media (display-mode: standalone) {
+  #app { padding-top: calc(24px + env(safe-area-inset-top, 0px)); padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) { .k { transition: none; } }
 </style>
