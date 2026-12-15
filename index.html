@@ -19,13 +19,12 @@ body { margin: 0; }
 [hidden] { display: none !important; }
 </style>
 <script>
-/* No modo app, o iOS informa uma altura menor que a tela (desconta a barra de status) e sobra uma faixa vazia embaixo. Usa a altura real da tela. */
+/* No modo app, o iOS entrega uma área menor que a tela: ela já termina acima da barrinha de início, então a margem de segurança de baixo sobra. */
 (function () {
   var st = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   function fit() {
-    var h = window.innerHeight;
-    if (st && screen.height > h && Math.abs(screen.width - window.innerWidth) < 2) h = screen.height;
-    document.documentElement.style.setProperty('--vh', h + 'px');
+    var curta = st && Math.abs(screen.width - window.innerWidth) < 2 && screen.height - window.innerHeight > 20;
+    document.documentElement.classList.toggle('curta', !!curta);
   }
   fit();
   addEventListener('resize', fit); addEventListener('orientationchange', fit); addEventListener('pageshow', fit);
@@ -42,7 +41,7 @@ body { margin: 0; }
   color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { position: fixed; top: 0; left: 0; right: 0; width: 100%; height: var(--vh, 100%); overflow: hidden; overscroll-behavior: none; }
+html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--body); color: var(--ink); font-family: var(--sans); overscroll-behavior: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
@@ -58,7 +57,7 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
 }
 
 /* Visor */
-#lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; padding: 8px 10px 8px; flex: none; min-height: 232px; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 0 0 3px var(--key-edge); }
+#lcd { background: var(--lcd); color: var(--lcd-ink); border-radius: 8px; padding: 8px 10px 8px; flex: none; min-height: 248px; display: flex; flex-direction: column; gap: 4px; box-shadow: inset 0 0 0 3px var(--key-edge); }
 .lcd-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .pill { display: inline-flex; background: var(--lcd-pill); border-radius: 999px; padding: 2px; }
 .pill button { min-width: 30px; min-height: 26px; padding-inline: 7px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--lcd-muted); }
@@ -104,12 +103,13 @@ button:focus-visible { outline: 2px solid var(--orange); outline-offset: 1px; }
 #app.locked #pad > .k:not(.cat):not(.clear) { opacity: .35; }
 
 @media (max-height: 640px) {
-  #lcd { min-height: 204px; } #x { font-size: 28px; } #app.free #x { font-size: 34px; } #msg { font-size: 12px; } .k.d { font-size: 20px; } .k.op { font-size: 19px; }
+  #lcd { min-height: 222px; } #x { font-size: 28px; } #app.free #x { font-size: 34px; } #msg { font-size: 12px; } .k.d { font-size: 20px; } .k.op { font-size: 19px; }
   .b { min-height: 36px; }
 }
 /* App na tela inicial: afasta o visor da faixa esfumaçada que o iOS desenha sob a barra de status. */
 @media (display-mode: standalone) {
-  #app { padding-top: calc(24px + env(safe-area-inset-top, 0px)); padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+  #app { padding-top: calc(24px + env(safe-area-inset-top, 0px)); }
+  html.curta #app { padding-bottom: 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .k { transition: none; } }
 </style>
